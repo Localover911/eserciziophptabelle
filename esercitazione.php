@@ -1,13 +1,49 @@
+<?php
+// CONNESSIONE
+$conn = new mysqli("localhost", "root", "", "GestioneBiblioteca");
+if ($conn->connect_error) {
+    die("Errore connessione: " . $conn->connect_error);
+}
+
+// INSERIMENTO LIBRO
+if(isset($_POST['add_libro'])){
+    $titolo = $_POST['titolo'];
+    $anno = $_POST['anno'];
+    $isbn = $_POST['isbn'];
+    $autore = $_POST['autore'];
+
+    $conn->query("INSERT INTO Libri (titolo, anno_pubblicazione, isbn, id_autore)
+                  VALUES ('$titolo','$anno','$isbn','$autore')");
+}
+
+// INSERIMENTO PRESTITO
+if(isset($_POST['add_prestito'])){
+    $libro = $_POST['libro'];
+    $utente = $_POST['utente'];
+    $fine = $_POST['fine'];
+    $oggi = date("Y-m-d");
+
+    $conn->query("INSERT INTO Prestiti (id_libro, id_utente, data_inizio, data_fine_prevista)
+                  VALUES ('$libro','$utente','$oggi','$fine')");
+}
+
+// RESTITUZIONE
+if(isset($_GET['restituisci'])){
+    $id = $_GET['restituisci'];
+    $conn->query("UPDATE Prestiti SET restituito = 1 WHERE id_prestito = $id");
+}
+?>
+
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Esercitazione preVerifica</title>
+    <title>Biblioteca</title>
 </head>
 <body>
 
 <h1>Gestione Biblioteca</h1>
 
-<!--Libro-->
+<!-- ===================== LIBRO ===================== -->
 <h2>Inserisci nuovo libro</h2>
 <form method="POST">
     Titolo: <input type="text" name="titolo" required><br>
@@ -31,7 +67,7 @@
 
 <hr>
 
-<!---Prestito-->
+<!-- ===================== PRESTITO ===================== -->
 <h2>Inserisci prestito</h2>
 <form method="POST">
 
@@ -65,7 +101,7 @@
 
 <hr>
 
-<!--Visualizza-->
+<!-- ===================== VISUALIZZA ===================== -->
 <h2>Prestiti per utente</h2>
 
 <form method="GET">
